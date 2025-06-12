@@ -24,10 +24,8 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const functions = getFunctions(app);
 
-// For development, we'll use Firebase emulators
-// This allows the app to work without real Firebase credentials
-const isEmulatorMode =
-  import.meta.env.DEV || import.meta.env.VITE_USE_FIREBASE_EMULATOR === "true";
+// Use Firebase emulators only when explicitly enabled
+const isEmulatorMode = import.meta.env.VITE_USE_FIREBASE_EMULATOR === "true";
 
 if (isEmulatorMode) {
   console.log("🔧 Running in Firebase Emulator mode");
