@@ -6,10 +6,14 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { Layout } from "./components/Layout";
+import { HomePage } from "./pages/HomePage";
 import { Login } from "./pages/Login";
 import { AdminDashboard } from "./pages/AdminDashboard";
 import { DoctorDashboard } from "./pages/DoctorDashboard";
 import { PatientDashboard } from "./pages/PatientDashboard";
+import { UserManagement } from "./pages/admin/UserManagement";
+import { AppointmentManagement } from "./pages/AppointmentManagement";
+import { BookAppointment } from "./pages/patient/BookAppointment";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { Unauthorized } from "./pages/Unauthorized";
 import NotFound from "./pages/NotFound";
@@ -25,12 +29,13 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             {/* Public Routes */}
+            <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
 
             {/* Protected Routes with Layout */}
             <Route
-              path="/"
+              path="/app"
               element={
                 <ProtectedRoute>
                   <Layout />
@@ -38,12 +43,12 @@ const App = () => (
               }
             >
               {/* Default redirect to role-based dashboard */}
-              <Route index element={<Navigate to="/dashboard" replace />} />
+              <Route index element={<Navigate to="/app/dashboard" replace />} />
 
               {/* Generic dashboard redirect */}
               <Route
                 path="dashboard"
-                element={<Navigate to="/patient/dashboard" replace />}
+                element={<Navigate to="/app/patient/dashboard" replace />}
               />
 
               {/* Admin Routes */}
@@ -59,7 +64,7 @@ const App = () => (
                 path="admin/users"
                 element={
                   <ProtectedRoute allowedRoles={["admin"]}>
-                    <PlaceholderPage />
+                    <UserManagement />
                   </ProtectedRoute>
                 }
               />
@@ -75,7 +80,7 @@ const App = () => (
                 path="admin/appointments"
                 element={
                   <ProtectedRoute allowedRoles={["admin"]}>
-                    <PlaceholderPage />
+                    <AppointmentManagement />
                   </ProtectedRoute>
                 }
               />
@@ -109,7 +114,7 @@ const App = () => (
                 path="doctor/appointments"
                 element={
                   <ProtectedRoute allowedRoles={["doctor"]}>
-                    <PlaceholderPage />
+                    <AppointmentManagement />
                   </ProtectedRoute>
                 }
               />
@@ -151,7 +156,7 @@ const App = () => (
                 path="patient/book-appointment"
                 element={
                   <ProtectedRoute allowedRoles={["patient"]}>
-                    <PlaceholderPage />
+                    <BookAppointment />
                   </ProtectedRoute>
                 }
               />
@@ -159,7 +164,7 @@ const App = () => (
                 path="patient/appointments"
                 element={
                   <ProtectedRoute allowedRoles={["patient"]}>
-                    <PlaceholderPage />
+                    <AppointmentManagement />
                   </ProtectedRoute>
                 }
               />

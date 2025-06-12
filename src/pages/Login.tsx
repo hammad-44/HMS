@@ -44,13 +44,13 @@ export const Login: React.FC = () => {
   function getDashboardPath(role: string) {
     switch (role) {
       case "admin":
-        return "/admin/dashboard";
+        return "/app/admin/dashboard";
       case "doctor":
-        return "/doctor/dashboard";
+        return "/app/doctor/dashboard";
       case "patient":
-        return "/patient/dashboard";
+        return "/app/patient/dashboard";
       default:
-        return "/dashboard";
+        return "/app/dashboard";
     }
   }
 
@@ -86,7 +86,7 @@ export const Login: React.FC = () => {
 
     try {
       await loginWithGoogle();
-      navigate("/patient/dashboard", { replace: true });
+      navigate("/app/patient/dashboard", { replace: true });
     } catch (error: any) {
       setError(error.message);
     } finally {

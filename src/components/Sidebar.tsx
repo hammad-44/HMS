@@ -37,59 +37,90 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
     switch (currentUser?.role) {
       case "admin":
         return [
-          { name: "Dashboard", href: "/admin/dashboard", icon: BarChart3 },
-          { name: "Manage Users", href: "/admin/users", icon: Users },
-          { name: "Manage Doctors", href: "/admin/doctors", icon: Stethoscope },
-          { name: "Appointments", href: "/admin/appointments", icon: Calendar },
+          { name: "Dashboard", href: "/app/admin/dashboard", icon: BarChart3 },
+          { name: "Manage Users", href: "/app/admin/users", icon: Users },
+          {
+            name: "Manage Doctors",
+            href: "/app/admin/doctors",
+            icon: Stethoscope,
+          },
+          {
+            name: "Appointments",
+            href: "/app/admin/appointments",
+            icon: Calendar,
+          },
           {
             name: "Departments",
-            href: "/admin/departments",
+            href: "/app/admin/departments",
             icon: ClipboardList,
           },
-          { name: "Reports", href: "/admin/reports", icon: FileText },
-          ...commonItems.slice(1), // Exclude dashboard
+          { name: "Reports", href: "/app/admin/reports", icon: FileText },
+          { name: "Messages", href: "/app/messages", icon: MessageSquare },
+          { name: "Settings", href: "/app/settings", icon: Settings },
         ];
       case "doctor":
         return [
-          { name: "Dashboard", href: "/doctor/dashboard", icon: BarChart3 },
+          { name: "Dashboard", href: "/app/doctor/dashboard", icon: BarChart3 },
           {
             name: "My Appointments",
-            href: "/doctor/appointments",
+            href: "/app/doctor/appointments",
             icon: Calendar,
           },
-          { name: "Patients", href: "/doctor/patients", icon: Users },
-          { name: "Medical Records", href: "/doctor/records", icon: FileText },
-          { name: "Schedule", href: "/doctor/schedule", icon: ClipboardList },
-          ...commonItems.slice(1),
+          { name: "Patients", href: "/app/doctor/patients", icon: Users },
+          {
+            name: "Medical Records",
+            href: "/app/doctor/records",
+            icon: FileText,
+          },
+          {
+            name: "Schedule",
+            href: "/app/doctor/schedule",
+            icon: ClipboardList,
+          },
+          { name: "Messages", href: "/app/messages", icon: MessageSquare },
+          { name: "Settings", href: "/app/settings", icon: Settings },
         ];
       case "patient":
         return [
-          { name: "Dashboard", href: "/patient/dashboard", icon: BarChart3 },
+          {
+            name: "Dashboard",
+            href: "/app/patient/dashboard",
+            icon: BarChart3,
+          },
           {
             name: "Book Appointment",
-            href: "/patient/book-appointment",
+            href: "/app/patient/book-appointment",
             icon: PlusCircle,
           },
           {
             name: "My Appointments",
-            href: "/patient/appointments",
+            href: "/app/patient/appointments",
             icon: Calendar,
           },
           {
             name: "Medical History",
-            href: "/patient/medical-history",
+            href: "/app/patient/medical-history",
             icon: FileText,
           },
           {
             name: "Prescriptions",
-            href: "/patient/prescriptions",
+            href: "/app/patient/prescriptions",
             icon: ClipboardList,
           },
-          { name: "Find Doctors", href: "/patient/doctors", icon: UserCheck },
-          ...commonItems.slice(1),
+          {
+            name: "Find Doctors",
+            href: "/app/patient/doctors",
+            icon: UserCheck,
+          },
+          { name: "Messages", href: "/app/messages", icon: MessageSquare },
+          { name: "Settings", href: "/app/settings", icon: Settings },
         ];
       default:
-        return commonItems;
+        return [
+          { name: "Dashboard", href: "/app/dashboard", icon: BarChart3 },
+          { name: "Messages", href: "/app/messages", icon: MessageSquare },
+          { name: "Settings", href: "/app/settings", icon: Settings },
+        ];
     }
   };
 

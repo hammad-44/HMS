@@ -24,7 +24,7 @@ export const Unauthorized: React.FC = () => {
             </p>
             <div className="space-y-3">
               <Button asChild className="w-full">
-                <Link to="/dashboard">
+                <Link to="/app/dashboard">
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Go to Dashboard
                 </Link>
