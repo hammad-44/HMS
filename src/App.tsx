@@ -14,6 +14,8 @@ import { PatientDashboard } from "./pages/PatientDashboard";
 import { UserManagement } from "./pages/admin/UserManagement";
 import { AppointmentManagement } from "./pages/AppointmentManagement";
 import { BookAppointment } from "./pages/patient/BookAppointment";
+import { MedicalRecords } from "./pages/MedicalRecords";
+import { MessagingSystem } from "./pages/MessagingSystem";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { Unauthorized } from "./pages/Unauthorized";
 import NotFound from "./pages/NotFound";
@@ -130,7 +132,7 @@ const App = () => (
                 path="doctor/records"
                 element={
                   <ProtectedRoute allowedRoles={["doctor"]}>
-                    <PlaceholderPage />
+                    <MedicalRecords />
                   </ProtectedRoute>
                 }
               />
@@ -172,7 +174,7 @@ const App = () => (
                 path="patient/medical-history"
                 element={
                   <ProtectedRoute allowedRoles={["patient"]}>
-                    <PlaceholderPage />
+                    <MedicalRecords />
                   </ProtectedRoute>
                 }
               />
@@ -198,7 +200,7 @@ const App = () => (
                 path="messages"
                 element={
                   <ProtectedRoute>
-                    <PlaceholderPage />
+                    <MessagingSystem />
                   </ProtectedRoute>
                 }
               />
