@@ -28,7 +28,9 @@ export const functions = getFunctions(app);
 const isEmulatorMode = import.meta.env.VITE_USE_FIREBASE_EMULATOR === "true";
 
 if (isEmulatorMode) {
-  console.log("🔧 Running in Firebase Emulator mode");
+  console.log(
+    "🔧 Running in Firebase Emulator mode (VITE_USE_FIREBASE_EMULATOR=true)",
+  );
 
   try {
     // Connect to Auth emulator
