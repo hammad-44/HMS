@@ -1,0 +1,176 @@
+import React from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import {
+  X,
+  Heart,
+  Users,
+  Calendar,
+  FileText,
+  MessageSquare,
+  BarChart3,
+  Settings,
+  Stethoscope,
+  UserCheck,
+  ClipboardList,
+  PlusCircle,
+} from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+interface SidebarProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
+  const { currentUser } = useAuth();
+  const location = useLocation();
+
+  const getNavigationItems = () => {
+    const commonItems = [
+      { name: "Dashboard", href: "/dashboard", icon: BarChart3 },
+      { name: "Messages", href: "/messages", icon: MessageSquare },
+      { name: "Settings", href: "/settings", icon: Settings },
+    ];
+
+    switch (currentUser?.role) {
+      case "admin":
+        return [
+          { name: "Dashboard", href: "/admin/dashboard", icon: BarChart3 },
+          { name: "Manage Users", href: "/admin/users", icon: Users },
+          { name: "Manage Doctors", href: "/admin/doctors", icon: Stethoscope },
+          { name: "Appointments", href: "/admin/appointments", icon: Calendar },
+          {
+            name: "Departments",
+            href: "/admin/departments",
+            icon: ClipboardList,
+          },
+          { name: "Reports", href: "/admin/reports", icon: FileText },
+          ...commonItems.slice(1), // Exclude dashboard
+        ];
+      case "doctor":
+        return [
+          { name: "Dashboard", href: "/doctor/dashboard", icon: BarChart3 },
+          {
+            name: "My Appointments",
+            href: "/doctor/appointments",
+            icon: Calendar,
+          },
+          { name: "Patients", href: "/doctor/patients", icon: Users },
+          { name: "Medical Records", href: "/doctor/records", icon: FileText },
+          { name: "Schedule", href: "/doctor/schedule", icon: ClipboardList },
+          ...commonItems.slice(1),
+        ];
+      case "patient":
+        return [
+          { name: "Dashboard", href: "/patient/dashboard", icon: BarChart3 },
+          {
+            name: "Book Appointment",
+            href: "/patient/book-appointment",
+            icon: PlusCircle,
+          },
+          {
+            name: "My Appointments",
+            href: "/patient/appointments",
+            icon: Calendar,
+          },
+          {
+            name: "Medical History",
+            href: "/patient/medical-history",
+            icon: FileText,
+          },
+          {
+            name: "Prescriptions",
+            href: "/patient/prescriptions",
+            icon: ClipboardList,
+          },
+          { name: "Find Doctors", href: "/patient/doctors", icon: UserCheck },
+          ...commonItems.slice(1),
+        ];
+      default:
+        return commonItems;
+    }
+  };
+
+  const navigation = getNavigationItems();
+
+  return (
+    <>
+      {/* Mobile backdrop */}
+      {open && (
+        <div
+          className="fixed inset-0 bg-gray-600 bg-opacity-75 lg:hidden z-40"
+          onClick={onClose}
+        />
+      )}
+
+      {/* Sidebar */}
+      <div
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0",
+          open ? "translate-x-0" : "-translate-x-full",
+        )}
+      >
+        <div className="flex flex-col h-full">
+          {/* Header */}
+          <div className="flex items-center justify-between h-16 px-4 border-b border-gray-200">
+            <div className="flex items-center space-x-2">
+              <div className="flex items-center justify-center w-8 h-8 bg-blue-600 rounded-lg">
+                <Heart className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-xl font-bold text-gray-900">
+                MediCare HMS
+              </span>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden"
+              onClick={onClose}
+            >
+              <X className="w-6 h-6" />
+            </Button>
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+            {navigation.map((item) => {
+              const isActive = location.pathname === item.href;
+              return (
+                <NavLink
+                  key={item.name}
+                  to={item.href}
+                  className={cn(
+                    "flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-150",
+                    isActive
+                      ? "bg-blue-50 text-blue-700 border-r-2 border-blue-700"
+                      : "text-gray-700 hover:bg-gray-50 hover:text-gray-900",
+                  )}
+                  onClick={() => {
+                    if (window.innerWidth < 1024) {
+                      onClose();
+                    }
+                  }}
+                >
+                  <item.icon className="w-5 h-5 mr-3" />
+                  {item.name}
+                </NavLink>
+              );
+            })}
+          </nav>
+
+          {/* Footer */}
+          <div className="p-4 border-t border-gray-200">
+            <div className="flex items-center space-x-3">
+              <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+              <span className="text-sm text-gray-600">
+                System Status: Online
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
