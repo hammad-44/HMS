@@ -7,12 +7,15 @@ export const Layout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="h-screen flex bg-gray-50 overflow-hidden">
+      {/* Sidebar */}
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="lg:pl-64">
+
+      {/* Main content area */}
+      <div className="flex-1 flex flex-col overflow-hidden lg:ml-0">
         <Header onMenuClick={() => setSidebarOpen(true)} />
-        <main className="py-6">
-          <div className="px-4 sm:px-6 lg:px-8">
+        <main className="flex-1 overflow-auto bg-gray-50">
+          <div className="h-full px-4 sm:px-6 lg:px-8 py-6">
             <Outlet />
           </div>
         </main>
