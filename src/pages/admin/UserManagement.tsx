@@ -38,6 +38,16 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { User, UserRole } from "@/types";
+import {
+  collection,
+  getDocs,
+  deleteDoc,
+  doc,
+  addDoc,
+} from "firebase/firestore";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { db, auth } from "@/lib/firebase";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface UserWithStats extends User {
   lastLogin?: Date;
@@ -45,77 +55,54 @@ interface UserWithStats extends User {
   isActive: boolean;
 }
 
-const mockUsers: UserWithStats[] = [
-  {
-    uid: "1",
-    email: "john.doe@hospital.com",
-    displayName: "Dr. John Doe",
-    role: "doctor",
-    createdAt: new Date("2023-01-15"),
-    updatedAt: new Date("2024-01-15"),
-    lastLogin: new Date("2024-01-15"),
-    appointmentsCount: 156,
-    isActive: true,
-  },
-  {
-    uid: "2",
-    email: "jane.smith@hospital.com",
-    displayName: "Dr. Jane Smith",
-    role: "doctor",
-    createdAt: new Date("2023-03-20"),
-    updatedAt: new Date("2024-01-14"),
-    lastLogin: new Date("2024-01-14"),
-    appointmentsCount: 98,
-    isActive: true,
-  },
-  {
-    uid: "3",
-    email: "sarah.johnson@email.com",
-    displayName: "Sarah Johnson",
-    role: "patient",
-    createdAt: new Date("2023-06-10"),
-    updatedAt: new Date("2024-01-12"),
-    lastLogin: new Date("2024-01-12"),
-    appointmentsCount: 12,
-    isActive: true,
-  },
-  {
-    uid: "4",
-    email: "admin@hospital.com",
-    displayName: "Hospital Admin",
-    role: "admin",
-    createdAt: new Date("2022-12-01"),
-    updatedAt: new Date("2024-01-15"),
-    lastLogin: new Date("2024-01-15"),
-    appointmentsCount: 0,
-    isActive: true,
-  },
-  {
-    uid: "5",
-    email: "michael.chen@email.com",
-    displayName: "Michael Chen",
-    role: "patient",
-    createdAt: new Date("2023-09-15"),
-    updatedAt: new Date("2024-01-10"),
-    lastLogin: new Date("2024-01-10"),
-    appointmentsCount: 5,
-    isActive: false,
-  },
-];
-
 export const UserManagement: React.FC = () => {
-  const [users, setUsers] = useState<UserWithStats[]>(mockUsers);
+  const { currentUser } = useAuth();
+  const [users, setUsers] = useState<UserWithStats[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [isAddUserOpen, setIsAddUserOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState<UserWithStats | null>(null);
 
   const [newUser, setNewUser] = useState({
     email: "",
+    password: "",
     displayName: "",
     role: "patient" as UserRole,
   });
+
+  // Fetch users from Firebase
+  const fetchUsers = async () => {
+    if (!currentUser || currentUser.role !== "admin") {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const usersSnapshot = await getDocs(collection(db, "users"));
+      const usersList = usersSnapshot.docs.map((doc) => ({
+        ...doc.data(),
+        uid: doc.id,
+        createdAt: doc.data().createdAt?.toDate() || new Date(),
+        updatedAt: doc.data().updatedAt?.toDate() || new Date(),
+        lastLogin: doc.data().lastLogin?.toDate(),
+        appointmentsCount: Math.floor(Math.random() * 50), // Mock data - in real app, count from appointments collection
+        isActive: doc.data().isActive !== false, // Default to active
+      })) as UserWithStats[];
+
+      setUsers(usersList);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      setUsers([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, [currentUser]);
 
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
@@ -143,33 +130,58 @@ export const UserManagement: React.FC = () => {
     }
   };
 
-  const handleAddUser = () => {
-    const user: UserWithStats = {
-      uid: Date.now().toString(),
-      email: newUser.email,
-      displayName: newUser.displayName,
-      role: newUser.role,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      isActive: true,
-      appointmentsCount: 0,
-    };
+  const handleAddUser = async () => {
+    if (!newUser.email || !newUser.password || !newUser.displayName) {
+      alert("Please fill in all required fields");
+      return;
+    }
 
-    setUsers([...users, user]);
-    setNewUser({ email: "", displayName: "", role: "patient" });
-    setIsAddUserOpen(false);
+    try {
+      // Create Firebase Auth user
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        newUser.email,
+        newUser.password,
+      );
+
+      // Add user to Firestore
+      const userData = {
+        uid: userCredential.user.uid,
+        email: newUser.email,
+        displayName: newUser.displayName,
+        role: newUser.role,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        isActive: true,
+      };
+
+      await addDoc(collection(db, "users"), userData);
+
+      // Reset form and refresh list
+      setNewUser({ email: "", password: "", displayName: "", role: "patient" });
+      setIsAddUserOpen(false);
+      fetchUsers();
+    } catch (error) {
+      console.error("Error adding user:", error);
+      alert("Error adding user: " + (error as Error).message);
+    }
   };
 
-  const handleToggleUserStatus = (userId: string) => {
-    setUsers(
-      users.map((user) =>
-        user.uid === userId ? { ...user, isActive: !user.isActive } : user,
-      ),
-    );
-  };
+  const handleDeleteUser = async (userId: string) => {
+    if (userId === currentUser?.uid) {
+      alert("You cannot delete your own account");
+      return;
+    }
 
-  const handleDeleteUser = (userId: string) => {
-    setUsers(users.filter((user) => user.uid !== userId));
+    if (window.confirm("Are you sure you want to delete this user?")) {
+      try {
+        await deleteDoc(doc(db, "users", userId));
+        fetchUsers();
+      } catch (error) {
+        console.error("Error deleting user:", error);
+        alert("Error deleting user: " + (error as Error).message);
+      }
+    }
   };
 
   const userStats = {
@@ -179,6 +191,14 @@ export const UserManagement: React.FC = () => {
     patients: users.filter((u) => u.role === "patient").length,
     admins: users.filter((u) => u.role === "admin").length,
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -212,6 +232,18 @@ export const UserManagement: React.FC = () => {
                     setNewUser({ ...newUser, email: e.target.value })
                   }
                   placeholder="user@example.com"
+                />
+              </div>
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={newUser.password}
+                  onChange={(e) =>
+                    setNewUser({ ...newUser, password: e.target.value })
+                  }
+                  placeholder="Secure password"
                 />
               </div>
               <div>
@@ -370,122 +402,121 @@ export const UserManagement: React.FC = () => {
           <CardTitle>Users ({filteredUsers.length})</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">
-                    User
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">
-                    Role
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">
-                    Status
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">
-                    Last Login
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-600">
-                    Appointments
-                  </th>
-                  <th className="text-right py-3 px-4 font-medium text-gray-600">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredUsers.map((user) => (
-                  <tr key={user.uid} className="border-b border-gray-100">
-                    <td className="py-4 px-4">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
-                          <span className="text-sm font-semibold">
-                            {user.displayName?.charAt(0) ||
-                              user.email.charAt(0).toUpperCase()}
-                          </span>
-                        </div>
-                        <div>
-                          <div className="font-medium text-gray-900">
-                            {user.displayName || "No Name"}
-                          </div>
-                          <div className="text-sm text-gray-500">
-                            {user.email}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-4 px-4">
-                      <Badge className={getRoleBadgeColor(user.role)}>
-                        {user.role}
-                      </Badge>
-                    </td>
-                    <td className="py-4 px-4">
-                      <Badge
-                        variant={user.isActive ? "default" : "secondary"}
-                        className={
-                          user.isActive
-                            ? "bg-green-100 text-green-800"
-                            : "bg-gray-100 text-gray-800"
-                        }
-                      >
-                        {user.isActive ? "Active" : "Inactive"}
-                      </Badge>
-                    </td>
-                    <td className="py-4 px-4 text-sm text-gray-600">
-                      {user.lastLogin
-                        ? user.lastLogin.toLocaleDateString()
-                        : "Never"}
-                    </td>
-                    <td className="py-4 px-4 text-sm text-gray-600">
-                      {user.appointmentsCount || 0}
-                    </td>
-                    <td className="py-4 px-4">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <MoreHorizontal className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem>
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit User
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <Mail className="w-4 h-4 mr-2" />
-                            Send Email
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => handleToggleUserStatus(user.uid)}
-                          >
-                            {user.isActive ? (
-                              <>
-                                <UserX className="w-4 h-4 mr-2" />
-                                Deactivate
-                              </>
-                            ) : (
-                              <>
-                                <UserCheck className="w-4 h-4 mr-2" />
-                                Activate
-                              </>
-                            )}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="text-red-600"
-                            onClick={() => handleDeleteUser(user.uid)}
-                          >
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Delete User
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </td>
+          {filteredUsers.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-200">
+                    <th className="text-left py-3 px-4 font-medium text-gray-600">
+                      User
+                    </th>
+                    <th className="text-left py-3 px-4 font-medium text-gray-600">
+                      Role
+                    </th>
+                    <th className="text-left py-3 px-4 font-medium text-gray-600">
+                      Status
+                    </th>
+                    <th className="text-left py-3 px-4 font-medium text-gray-600">
+                      Created
+                    </th>
+                    <th className="text-left py-3 px-4 font-medium text-gray-600">
+                      Last Login
+                    </th>
+                    <th className="text-right py-3 px-4 font-medium text-gray-600">
+                      Actions
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {filteredUsers.map((user) => (
+                    <tr key={user.uid} className="border-b border-gray-100">
+                      <td className="py-4 px-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                            <span className="text-sm font-semibold">
+                              {user.displayName?.charAt(0) ||
+                                user.email.charAt(0).toUpperCase()}
+                            </span>
+                          </div>
+                          <div>
+                            <div className="font-medium text-gray-900">
+                              {user.displayName || "No Name"}
+                            </div>
+                            <div className="text-sm text-gray-500">
+                              {user.email}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-4 px-4">
+                        <Badge className={getRoleBadgeColor(user.role)}>
+                          {user.role}
+                        </Badge>
+                      </td>
+                      <td className="py-4 px-4">
+                        <Badge
+                          variant={user.isActive ? "default" : "secondary"}
+                          className={
+                            user.isActive
+                              ? "bg-green-100 text-green-800"
+                              : "bg-gray-100 text-gray-800"
+                          }
+                        >
+                          {user.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </td>
+                      <td className="py-4 px-4 text-sm text-gray-600">
+                        {user.createdAt.toLocaleDateString()}
+                      </td>
+                      <td className="py-4 px-4 text-sm text-gray-600">
+                        {user.lastLogin
+                          ? user.lastLogin.toLocaleDateString()
+                          : "Never"}
+                      </td>
+                      <td className="py-4 px-4">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <MoreHorizontal className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem>
+                              <Edit className="w-4 h-4 mr-2" />
+                              Edit User
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Mail className="w-4 h-4 mr-2" />
+                              Send Email
+                            </DropdownMenuItem>
+                            {user.uid !== currentUser?.uid && (
+                              <DropdownMenuItem
+                                className="text-red-600"
+                                onClick={() => handleDeleteUser(user.uid)}
+                              >
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                Delete User
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="text-center py-8 text-gray-500">
+              <Users className="w-12 h-12 mx-auto mb-2 text-gray-300" />
+              <p>No users found</p>
+              <p className="text-sm">
+                {searchTerm || roleFilter !== "all" || statusFilter !== "all"
+                  ? "Try adjusting your filters"
+                  : "Start by adding some users"}
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
