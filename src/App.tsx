@@ -11,10 +11,12 @@ import { AdminDashboard } from "./pages/AdminDashboard";
 import { DoctorDashboard } from "./pages/DoctorDashboard";
 import { PatientDashboard } from "./pages/PatientDashboard";
 import { UserManagement } from "./pages/admin/UserManagement";
+import { DoctorManagement } from "./pages/admin/DoctorManagement";
+import { PatientManagement } from "./pages/admin/PatientManagement";
 import { AppointmentManagement } from "./pages/AppointmentManagement";
 import { BookAppointment } from "./pages/patient/BookAppointment";
 import { MedicalRecords } from "./pages/MedicalRecords";
-import { MessagingSystem } from "./pages/MessagingSystem";
+import { RealTimeMessaging } from "./pages/RealTimeMessaging";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { Unauthorized } from "./pages/Unauthorized";
 import NotFound from "./pages/NotFound";
@@ -72,7 +74,15 @@ const App = () => (
               path="admin/doctors"
               element={
                 <ProtectedRoute allowedRoles={["admin"]}>
-                  <PlaceholderPage />
+                  <DoctorManagement />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="admin/patients"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <PatientManagement />
                 </ProtectedRoute>
               }
             />
@@ -198,15 +208,7 @@ const App = () => (
               path="messages"
               element={
                 <ProtectedRoute>
-                  <MessagingSystem />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="settings"
-              element={
-                <ProtectedRoute>
-                  <PlaceholderPage />
+                  <RealTimeMessaging />
                 </ProtectedRoute>
               }
             />

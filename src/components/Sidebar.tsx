@@ -59,9 +59,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
         ];
       case "doctor":
         return [
-          { name: "Dashboard", href: "/app/doctor/dashboard", icon: BarChart3 },
-          {
-            name: "My Appointments",
+          { name: "Dashboard", href: "/app/admin/dashboard", icon: BarChart3 },
+          { name: "Manage Users", href: "/app/admin/users", icon: Users },
+          { name: "Manage Doctors", href: "/app/admin/doctors", icon: Stethoscope },
+          { name: "Manage Patients", href: "/app/admin/patients", icon: Users },
+          { name: "Appointments", href: "/app/admin/appointments", icon: Calendar },
             href: "/app/doctor/appointments",
             icon: Calendar,
           },
