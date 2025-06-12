@@ -69,6 +69,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const login = async (email: string, password: string): Promise<void> => {
     try {
+      // For demo/development, allow demo accounts without real Firebase
+      if (
+        import.meta.env.DEV &&
+        (email === "admin@demo.com" ||
+          email === "doctor@demo.com" ||
+          email === "patient@demo.com")
+      ) {
+        // Create mock user for demo
+        const mockRole = email.includes("admin")
+          ? "admin"
+          : email.includes("doctor")
+            ? "doctor"
+            : "patient";
+
+        const mockUser: User = {
+          uid: `demo-${mockRole}`,
+          email: email,
+          displayName: `Demo ${mockRole.charAt(0).toUpperCase() + mockRole.slice(1)}`,
+          role: mockRole as UserRole,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+
+        setCurrentUser(mockUser);
+        return;
+      }
+
       const result = await signInWithEmailAndPassword(auth, email, password);
       const userData = await fetchUserData(result.user);
       if (!userData) {
@@ -87,6 +114,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     additionalData?: any,
   ): Promise<void> => {
     try {
+      // For demo/development mode, create mock user
+      if (import.meta.env.DEV) {
+        const mockUser: User = {
+          uid: `demo-${Date.now()}`,
+          email: email,
+          displayName: additionalData?.displayName || "Demo User",
+          role,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+
+        setCurrentUser(mockUser);
+        return;
+      }
+
       const result = await createUserWithEmailAndPassword(
         auth,
         email,
