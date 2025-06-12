@@ -340,13 +340,10 @@ export const Login: React.FC = () => {
               </Button>
 
               <div className="text-center text-sm text-gray-600">
-                <span>Demo accounts: </span>
-                <br />
-                <span className="text-blue-600">admin@demo.com</span>,{" "}
-                <span className="text-green-600">doctor@demo.com</span>,{" "}
-                <span className="text-purple-600">patient@demo.com</span>
-                <br />
-                <span className="text-gray-500">Password: demo123</span>
+                <span>
+                  New to MediCare HMS? Contact your administrator to create an
+                  account.
+                </span>
               </div>
             </CardContent>
           </Card>

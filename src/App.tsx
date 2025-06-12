@@ -13,9 +13,13 @@ import { PatientDashboard } from "./pages/PatientDashboard";
 import { UserManagement } from "./pages/admin/UserManagement";
 import { DoctorManagement } from "./pages/admin/DoctorManagement";
 import { PatientManagement } from "./pages/admin/PatientManagement";
+import { DepartmentManagement } from "./pages/admin/DepartmentManagement";
+import { ReportsAnalytics } from "./pages/admin/ReportsAnalytics";
 import { AppointmentManagement } from "./pages/AppointmentManagement";
 import { BookAppointment } from "./pages/patient/BookAppointment";
+import { PrescriptionManagement } from "./pages/patient/PrescriptionManagement";
 import { MedicalRecords } from "./pages/MedicalRecords";
+import { ScheduleManagement } from "./pages/doctor/ScheduleManagement";
 import { RealTimeMessaging } from "./pages/RealTimeMessaging";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { Unauthorized } from "./pages/Unauthorized";
@@ -98,7 +102,7 @@ const App = () => (
               path="admin/departments"
               element={
                 <ProtectedRoute allowedRoles={["admin"]}>
-                  <PlaceholderPage />
+                  <DepartmentManagement />
                 </ProtectedRoute>
               }
             />
@@ -106,7 +110,7 @@ const App = () => (
               path="admin/reports"
               element={
                 <ProtectedRoute allowedRoles={["admin"]}>
-                  <PlaceholderPage />
+                  <ReportsAnalytics />
                 </ProtectedRoute>
               }
             />
@@ -132,7 +136,7 @@ const App = () => (
               path="doctor/patients"
               element={
                 <ProtectedRoute allowedRoles={["doctor"]}>
-                  <PlaceholderPage />
+                  <PatientManagement />
                 </ProtectedRoute>
               }
             />
@@ -148,7 +152,7 @@ const App = () => (
               path="doctor/schedule"
               element={
                 <ProtectedRoute allowedRoles={["doctor"]}>
-                  <PlaceholderPage />
+                  <ScheduleManagement />
                 </ProtectedRoute>
               }
             />
@@ -190,7 +194,7 @@ const App = () => (
               path="patient/prescriptions"
               element={
                 <ProtectedRoute allowedRoles={["patient"]}>
-                  <PlaceholderPage />
+                  <PrescriptionManagement />
                 </ProtectedRoute>
               }
             />
@@ -198,7 +202,7 @@ const App = () => (
               path="patient/doctors"
               element={
                 <ProtectedRoute allowedRoles={["patient"]}>
-                  <PlaceholderPage />
+                  <BookAppointment />
                 </ProtectedRoute>
               }
             />
