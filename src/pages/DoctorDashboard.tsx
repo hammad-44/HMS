@@ -124,38 +124,56 @@ export const DoctorDashboard: React.FC = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              <div className="text-center py-8 text-gray-500">
-                <Activity className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                <p>
-                  Patient records and detailed medical history will be displayed
-                  here.
-                </p>
-                <p className="text-sm mt-2">This feature is coming soon!</p>
-              </div>
+              {[1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                      <span className="text-sm font-semibold text-blue-600">
+                        P{i}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">Patient {i}</p>
+                      <p className="text-sm text-gray-600">
+                        Last visit:{" "}
+                        {new Date(
+                          Date.now() - i * 24 * 60 * 60 * 1000,
+                        ).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <Badge variant="outline">Stable</Badge>
+                  </div>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Placeholder Notice */}
-      <Card className="border-dashed border-2 border-gray-300">
-        <CardContent className="p-8 text-center">
-          <div className="space-y-4">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
-              <Activity className="w-8 h-8 text-blue-600" />
-            </div>
-            <div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                Doctor Dashboard Features Coming Soon
-              </h3>
-              <p className="text-gray-600 max-w-2xl mx-auto">
-                This is a placeholder dashboard. The complete doctor portal will
-                include: appointment management, patient medical records,
-                prescription tools, real-time chat with patients, and
-                comprehensive reporting features.
-              </p>
-            </div>
-            <Button className="mt-4">Learn More</Button>
+      {/* Quick Actions */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Quick Actions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Button className="h-16 flex flex-col space-y-2">
+              <Calendar className="w-6 h-6" />
+              <span>View Schedule</span>
+            </Button>
+            <Button variant="outline" className="h-16 flex flex-col space-y-2">
+              <FileText className="w-6 h-6" />
+              <span>Medical Records</span>
+            </Button>
+            <Button variant="outline" className="h-16 flex flex-col space-y-2">
+              <Users className="w-6 h-6" />
+              <span>Patient Chat</span>
+            </Button>
           </div>
         </CardContent>
       </Card>

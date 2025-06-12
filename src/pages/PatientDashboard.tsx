@@ -243,25 +243,37 @@ export const PatientDashboard: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Placeholder Notice */}
-      <Card className="border-dashed border-2 border-gray-300">
-        <CardContent className="p-8 text-center">
+      {/* Health Tips */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Health Tips & Reminders</CardTitle>
+        </CardHeader>
+        <CardContent>
           <div className="space-y-4">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
-              <Heart className="w-8 h-8 text-blue-600" />
-            </div>
-            <div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                Patient Portal Features Coming Soon
-              </h3>
-              <p className="text-gray-600 max-w-2xl mx-auto">
-                This is a placeholder dashboard. The complete patient portal
-                will include: appointment booking system, medical history
-                timeline, prescription management, real-time chat with doctors,
-                health tracking tools, and test results.
+            <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <h4 className="font-medium text-blue-800 mb-2">
+                💊 Medication Reminder
+              </h4>
+              <p className="text-blue-600 text-sm">
+                Take your morning medication with breakfast
               </p>
             </div>
-            <Button className="mt-4">Explore Features</Button>
+            <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+              <h4 className="font-medium text-green-800 mb-2">
+                🏃‍♂️ Exercise Goal
+              </h4>
+              <p className="text-green-600 text-sm">
+                You've completed 3 of 5 weekly exercise sessions
+              </p>
+            </div>
+            <div className="p-4 bg-orange-50 rounded-lg border border-orange-200">
+              <h4 className="font-medium text-orange-800 mb-2">
+                📅 Upcoming Checkup
+              </h4>
+              <p className="text-orange-600 text-sm">
+                Annual physical exam scheduled for next month
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
