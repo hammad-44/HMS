@@ -8,7 +8,6 @@ import {
   FileText,
   MessageSquare,
   BarChart3,
-  Settings,
   Stethoscope,
   UserCheck,
   ClipboardList,
@@ -28,12 +27,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
   const location = useLocation();
 
   const getNavigationItems = () => {
-    const commonItems = [
-      { name: "Dashboard", href: "/dashboard", icon: BarChart3 },
-      { name: "Messages", href: "/messages", icon: MessageSquare },
-      { name: "Settings", href: "/settings", icon: Settings },
-    ];
-
     switch (currentUser?.role) {
       case "admin":
         return [
@@ -44,6 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
             href: "/app/admin/doctors",
             icon: Stethoscope,
           },
+          { name: "Manage Patients", href: "/app/admin/patients", icon: Users },
           {
             name: "Appointments",
             href: "/app/admin/appointments",
@@ -59,19 +53,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
         ];
       case "doctor":
         return [
-          { name: "Dashboard", href: "/app/admin/dashboard", icon: BarChart3 },
-          { name: "Manage Users", href: "/app/admin/users", icon: Users },
-          { name: "Manage Doctors", href: "/app/admin/doctors", icon: Stethoscope },
-          { name: "Manage Patients", href: "/app/admin/patients", icon: Users },
-          { name: "Appointments", href: "/app/admin/appointments", icon: Calendar },
+          { name: "Dashboard", href: "/app/doctor/dashboard", icon: BarChart3 },
           {
-            name: "Departments",
-            href: "/app/admin/departments",
-            icon: ClipboardList,
+            name: "My Appointments",
+            href: "/app/doctor/appointments",
+            icon: Calendar,
           },
-          { name: "Reports", href: "/app/admin/reports", icon: FileText },
-          { name: "Messages", href: "/app/messages", icon: MessageSquare },
-        ];
+          { name: "Patients", href: "/app/doctor/patients", icon: Users },
+          {
+            name: "Medical Records",
             href: "/app/doctor/records",
             icon: FileText,
           },
@@ -81,7 +71,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
             icon: ClipboardList,
           },
           { name: "Messages", href: "/app/messages", icon: MessageSquare },
-          { name: "Settings", href: "/app/settings", icon: Settings },
         ];
       case "patient":
         return [
@@ -116,7 +105,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
             icon: UserCheck,
           },
           { name: "Messages", href: "/app/messages", icon: MessageSquare },
-          { name: "Settings", href: "/app/settings", icon: Settings },
         ];
       default:
         return [
