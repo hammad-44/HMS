@@ -100,6 +100,9 @@ export const PatientManagement: React.FC = () => {
       const patientsList = patientsSnapshot.docs.map((doc) => ({
         ...doc.data(),
         uid: doc.id,
+        createdAt: doc.data().createdAt?.toDate() || new Date(),
+        updatedAt: doc.data().updatedAt?.toDate() || new Date(),
+        dateOfBirth: doc.data().dateOfBirth?.toDate() || new Date(),
         // Mock additional stats - in real app, you'd calculate these
         appointmentsCount: Math.floor(Math.random() * 20) + 1,
         lastVisit: new Date(
@@ -111,6 +114,7 @@ export const PatientManagement: React.FC = () => {
       setPatients(patientsList);
     } catch (error) {
       console.error("Error fetching patients:", error);
+      setPatients([]); // Set empty array on error
     } finally {
       setLoading(false);
     }
